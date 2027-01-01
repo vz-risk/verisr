@@ -251,9 +251,9 @@ getenumCI2023 <- function(veris,
     if (length(subdf[["master_id"]]) != length(unique(subdf[["plus.master_id"]]))) {
       
       # first separate duplicate from  non-duplicate master_ids
-      rows_per_master_id <- table(df$plus.master_id) # this is slow
+      dup_ids <- setdiff(df$plus.master_id[duplicated(df$plus.master_id)], NA)
       
-      dup_subdf <- subdf[subdf[["plus.master_id"]] %in% names(rows_per_master_id[rows_per_master_id > 1]), ]
+      dup_subdf <- subdf[subdf[["plus.master_id"]] %in% dup_ids, ]
       
       for (master_id in unique(dup_subdf[["plus.master_id"]])) {
         for (column in setdiff(enum_enums, "plus.master_id")) { # attempting to only parse the relevant enumerations to improve performance.
@@ -277,7 +277,7 @@ getenumCI2023 <- function(veris,
       }
       
       subdf <- rbind(
-        subdf[subdf[["plus.master_id"]] %in% names(rows_per_master_id[rows_per_master_id == 1]), ],
+        subdf[!is.na(subdf[["plus.master_id"]]) & !subdf[["plus.master_id"]] %in% dup_ids, ],
         dup_subdf
       )
     }
